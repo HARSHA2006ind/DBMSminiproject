@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Payroll Management System</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Segoe UI", sans-serif;
+            background: linear-gradient(to right, #74ebd5, #ACB6E5);
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            background: white;
+            margin: 40px auto;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        form {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin: 15px 0;
+            gap: 10px;
+        }
+        input, button {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 15px;
+        }
+        input {
+            flex: 1;
+        }
+        button {
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-add {
+            background-color: #28a745;
+            color: white;
+            border: none;
+        }
+        .btn-search {
+            background-color: #ffc107;
+            color: #000;
+            border: none;
+        }
+        .btn-edit {
+            background-color: #007bff;
+            color: white;
+            border: none;
+        }
+        .btn-delete {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+        }
+        .btn-add:hover { background-color: #218838; }
+        .btn-search:hover { background-color: #e0a800; }
+        .btn-edit:hover { background-color: #0056b3; }
+        .btn-delete:hover { background-color: #c82333; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+        th {
+            background-color: #333;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .flash {
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            text-align: center;
+            font-weight: 500;
+        }
+        .flash.success { background-color: #c8f7c5; }
+        .flash.warning { background-color: #fff3cd; }
+        .flash.danger { background-color: #f8d7da; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Payroll Management System</h1>
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <!-- 🔍 Search Employee -->
+        <form method="POST" action="/">
+            <input type="text" name="search" placeholder="Search by name or designation" required>
+            <button type="submit" class="btn-search">Search</button>
+        </form>
+
+        <!-- ➕ Add Employee -->
+        <form action="/add" method="POST">
+            <input type="text" name="name" placeholder="Employee Name" required>
+            <input type="text" name="designation" placeholder="Designation" required>
+            <input type="number" step="0.01" name="salary" placeholder="Salary" required>
+            <button type="submit" class="btn-add">Add Employee</button>
+        </form>
+
+        <!-- 📋 Employee Table -->
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Designation</th>
+                    <th>Salary</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if employees %}
+                    {% for emp in employees %}
+                    <tr>
+                        <td>{{ emp[0] }}</td>
+                        <td>{{ emp[1] }}</td>
+                        <td>{{ emp[2] }}</td>
+                        <td>{{ emp[3] }}</td>
+                        <td>
+                            <a href="/edit/{{ emp[0] }}">
+                                <button type="button" class="btn-edit">Edit</button>
+                            </a>
+                            <form action="/delete/{{ emp[0] }}" method="POST" style="display:inline;">
+                                <button type="submit" class="btn-delete">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="5">No employees found.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
